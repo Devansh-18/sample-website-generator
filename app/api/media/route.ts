@@ -45,3 +45,22 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return handleApiError(err);
   }
 }
+
+export async function DELETE(req: NextRequest): Promise<NextResponse> {
+  try {
+    const session = await requireAuth();
+    const id = req.nextUrl.searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ error: 'Media ID is required' }, { status: 400 });
+    }
+
+    await MediaService.deleteMediaById(id, {
+      userId: session.userId,
+      role: session.role,
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}

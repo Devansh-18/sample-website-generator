@@ -6,6 +6,8 @@ export * from './heroes';
 export * from './cards';
 export * from './footers';
 export * from './buttons';
+export * from './crafting';
+export * from './catalogs';
 
 import { themeRegistry } from './themes';
 import { fontRegistry } from './fonts';
@@ -15,6 +17,8 @@ import { heroRegistry } from './heroes';
 import { cardRegistry } from './cards';
 import { footerRegistry } from './footers';
 import { buttonRegistry } from './buttons';
+import { catalogRegistry } from './catalogs';
+import { getAllCraftingItems, CraftingItem } from './crafting';
 
 export interface RegistryOption {
   index: number;
@@ -31,6 +35,8 @@ export interface AllRegistryOptions {
   footers: RegistryOption[];
   buttons: RegistryOption[];
   radiuses: RegistryOption[];
+  catalogs: RegistryOption[];
+  crafting: CraftingItem[];
 }
 
 export function getAllRegistryOptions(): AllRegistryOptions {
@@ -75,6 +81,12 @@ export function getAllRegistryOptions(): AllRegistryOptions {
       id: item.id,
       name: item.name,
     })),
+    catalogs: Object.entries(catalogRegistry).map(([idx, item]) => ({
+      index: Number(idx),
+      id: item.id,
+      name: item.name,
+    })),
+    crafting: getAllCraftingItems(),
   };
 }
 

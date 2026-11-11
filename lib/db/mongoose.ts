@@ -1,5 +1,13 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { getEnv } from '@/lib/config/env';
+
+// Ensure DNS SRV resolution for MongoDB Atlas in environments where local router DNS refuses SRV queries
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch {
+  // Graceful fallback if setServers cannot be changed
+}
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -18,6 +26,12 @@ if (!globalThis.mongooseCache) {
 }
 
 export async function connectToDatabase(): Promise<typeof mongoose> {
+  try {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+  } catch (err) {
+    console.warn('dns.setServers notice:', err);
+  }
+
   if (cached.conn) {
     return cached.conn;
   }

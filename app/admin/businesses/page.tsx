@@ -81,23 +81,25 @@ export default async function BusinessesListPage() {
                         <span>{new Date(b.createdAt).toLocaleDateString()}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right space-x-2">
-                      <Link
-                        href={`/admin/businesses/${b.id}/edit`}
-                        className="inline-flex items-center space-x-1 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </Link>
+                    <td className="px-6 py-4 text-right">
+                      <div className="inline-grid grid-cols-2 gap-2">
+                        <Link
+                          href={`/admin/businesses/${b.id}/edit`}
+                          className="w-full inline-flex items-center justify-center space-x-1 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </Link>
 
-                      <Link
-                        href={`/${defaultHash}/${b.slug}`}
-                        target="_blank"
-                        className="inline-flex items-center space-x-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
-                      >
-                        <span>Preview</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
+                        <Link
+                          href={`/${defaultHash}/${b.slug}`}
+                          target="_blank"
+                          className="w-full inline-flex items-center justify-center space-x-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap"
+                        >
+                          <span>Preview</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}

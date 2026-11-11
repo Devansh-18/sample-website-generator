@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NavbarContainer } from '@/components/preview/NavbarContainer';
 import { ButtonComponent, HeritagePillButton } from '@/components/buttons/Button0';
+import { resolveBusinessHref } from '@/lib/utils';
 
 export interface NavbarProps {
   businessName: string;
@@ -34,7 +35,9 @@ export function FloatingGlassNavbar({
   const pathname = usePathname();
 
   const ctaLabel = primaryCta?.label || 'Get in Touch';
-  const ctaHref = primaryCta?.href || `/${uiHash}/${businessSlug}/contact`;
+  const ctaHref = primaryCta?.href
+    ? resolveBusinessHref(primaryCta.href, `/${uiHash}/${businessSlug}`)
+    : `/${uiHash}/${businessSlug}/contact`;
 
   const colorModeClasses = {
     'transparent-glass': '',
@@ -46,6 +49,7 @@ export function FloatingGlassNavbar({
   const navLinks = [
     { label: 'Home', href: `/${uiHash}/${businessSlug}` },
     { label: 'About', href: `/${uiHash}/${businessSlug}/about` },
+    { label: 'Our Catalog', href: `/${uiHash}/${businessSlug}/catalog` },
     { label: 'Contact', href: `/${uiHash}/${businessSlug}/contact` },
   ];
 

@@ -31,13 +31,54 @@ vi.mock('../lib/db/mongoose', () => ({
 
 vi.mock('../models/Business', () => {
   class MockBusiness {
+    _id = new mongoose.Types.ObjectId('507f191e810c19729de860aa');
     save = vi.fn().mockResolvedValue(true);
     static findOne = vi.fn().mockResolvedValue(null);
+    static deleteOne = vi.fn().mockResolvedValue({ deletedCount: 1 });
   }
   return {
     Business: MockBusiness,
   };
 });
+
+vi.mock('../models/HomeContent', () => ({
+  HomeContentModel: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+  HomeContent: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
+vi.mock('../models/AboutContent', () => ({
+  AboutContentModel: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+  AboutContent: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
+vi.mock('../models/Catalog', () => ({
+  CatalogModel: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+  Catalog: {
+    create: vi.fn().mockResolvedValue({}),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
+vi.mock('../models/Inquiry', () => ({
+  Inquiry: {
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
 
 vi.mock('../models/User', () => ({
   User: {
@@ -115,5 +156,19 @@ describe('AuthService & Login Lifecycle', () => {
     vi.mocked(UserRepository.findByEmail).mockResolvedValue(mockSuperAdmin);
 
     await expect(ensureSampleBusinessSeed()).resolves.toBeUndefined();
+  });
+
+  it('ensureSampleBusinessSeed deletes existing business and associated inquiries before re-seeding', async () => {
+    const { Business } = await import('../models/Business');
+    const { Inquiry } = await import('../models/Inquiry');
+    const mockExistingId = new mongoose.Types.ObjectId();
+    
+    vi.mocked(UserRepository.findByEmail).mockResolvedValue(mockSuperAdmin);
+    vi.mocked(Business.findOne).mockResolvedValue({ _id: mockExistingId, slug: 'sample-business-1' } as any);
+
+    await expect(ensureSampleBusinessSeed()).resolves.toBeUndefined();
+
+    expect(Inquiry.deleteMany).toHaveBeenCalledWith({ businessId: mockExistingId });
+    expect(Business.deleteOne).toHaveBeenCalledWith({ _id: mockExistingId });
   });
 });

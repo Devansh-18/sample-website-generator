@@ -1,8 +1,25 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
+
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch {
+  // Graceful fallback
+}
 import { User } from '../models/User';
 import { Business } from '../models/Business';
+import { HomeContentModel } from '../models/HomeContent';
+import { AboutContentModel } from '../models/AboutContent';
+import { CatalogModel } from '../models/Catalog';
+import { Inquiry } from '../models/Inquiry';
 import { BusinessType } from '../models/BusinessType';
 import { encodeUiHash, DEFAULT_UI_INDICES } from '../lib/ui-hash';
+import {
+  ContactInfoSchema,
+  HomeContentSchema,
+  AboutContentSchema,
+  BusinessCatalogSchema,
+} from '../lib/contracts/business.contract';
 
 // Load environment variables directly from .env.local with zero fallbacks
 if (typeof process.loadEnvFile === 'function') {
@@ -36,7 +53,7 @@ async function seedBusiness() {
   await BusinessType.findOneAndUpdate(
     { slug: defaultTypeSlug },
     { name: defaultTypeName, slug: defaultTypeSlug },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
   console.log(`✓ Verified BusinessType: "${defaultTypeName}"`);
 
@@ -93,9 +110,9 @@ async function seedBusiness() {
         },
         secondaryCta: {
           label: 'Book a Consultation',
-          href: `/${activeHash}/sample-business-1/contact`,
+          href: '/contact',
         },
-        mediaUrl: '',
+        mediaUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
       },
       socialProof: {
         headline: 'Trusted by industry leaders and visionary developers worldwide',
@@ -145,8 +162,9 @@ async function seedBusiness() {
         ],
         cta: {
           label: 'View Case Study',
-          href: `/${activeHash}/sample-business-1/about`,
+          href: '/about',
         },
+        mediaUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
       },
       process: {
         sectionTitle: 'Our Collaborative Process',
@@ -207,7 +225,7 @@ async function seedBusiness() {
         subheadline: 'Schedule a private advisory consultation with our principal design directors.',
         primaryCta: {
           label: 'Schedule Consultation',
-          href: `/${activeHash}/sample-business-1/contact`,
+          href: '/contact',
         },
       },
     },
@@ -266,49 +284,129 @@ async function seedBusiness() {
         ],
       },
     },
-    contactPage: {
-      headline: 'Let’s Start a Conversation',
-      subheadline:
-        'Whether you’re planning a flagship corporate campus, bespoke residence, or cultural venue, our team is ready to collaborate.',
-      directChannelsHeadline: 'Studio Coordinates',
-      inquiryButtonLabel: 'Send Inquiry to Studio',
-    },
   };
+
+  const sampleCatalog = {
+    categories: [
+      { id: 'cat-arch', name: 'Architectural Design Services' },
+      { id: 'cat-interior', name: 'Interior & Spatial Architecture' },
+      { id: 'cat-feasibility', name: 'Feasibility & Regulatory Strategy' },
+      { id: 'cat-bestseller', name: 'Featured Engagements' },
+    ],
+    items: [
+      {
+        id: 'item-res',
+        name: 'Bespoke Residential Conception & Spatial Programming',
+        price: '$18,500',
+        categoryIds: ['cat-arch', 'cat-bestseller'],
+      },
+      {
+        id: 'item-comm',
+        name: 'Commercial Campus Masterplanning',
+        price: '$42,000',
+        categoryIds: ['cat-arch'],
+      },
+      {
+        id: 'item-site',
+        name: 'Comprehensive Site, Solar & Wind Analysis',
+        price: '$6,200',
+        categoryIds: ['cat-arch', 'cat-bestseller'],
+      },
+      {
+        id: 'item-acoustic',
+        name: 'Acoustic Modeling & Spatial Tuning',
+        price: '$8,400',
+        categoryIds: ['cat-interior'],
+      },
+      {
+        id: 'item-millwork',
+        name: 'Custom Millwork & Architectural Lighting Schedule',
+        price: '$12,000',
+        categoryIds: ['cat-interior'],
+      },
+      {
+        id: 'item-biophilic',
+        name: 'Biophilic Material Selection & Lifecycle Audit',
+        price: '$5,500',
+        categoryIds: ['cat-interior'],
+      },
+      {
+        id: 'item-zoning',
+        name: 'Municipal Zoning & Permitting Package',
+        price: '$7,800',
+        categoryIds: ['cat-feasibility'],
+      },
+      {
+        id: 'item-leed',
+        name: 'LEED Platinum & Zero-Carbon Certification Strategy',
+        price: '$9,500',
+        categoryIds: ['cat-feasibility'],
+      },
+      {
+        id: 'item-feasibility',
+        name: 'Structural Feasibility Due Diligence',
+        price: '$4,500',
+        categoryIds: ['cat-feasibility'],
+      },
+    ],
+  };
+
+  // Strictly validate seed structures against contracts before saving to DB
+  const validatedContact = ContactInfoSchema.parse(sampleContent.contact);
+  const validatedHome = HomeContentSchema.parse(sampleContent.home);
+  const validatedAbout = AboutContentSchema.parse(sampleContent.about);
+  const validatedCatalog = BusinessCatalogSchema.parse(sampleCatalog);
 
   const existingBusiness = await Business.findOne({ slug: 'sample-business-1' });
 
   if (existingBusiness) {
-    existingBusiness.name = 'Sample Business 1';
-    existingBusiness.businessType = defaultTypeName;
-    existingBusiness.createdBy = superAdmin._id;
-    existingBusiness.content = sampleContent;
-    await existingBusiness.save();
-    console.log(`✓ Existing Sample Business 1 updated.`);
-    console.log(`  Business ID: ${existingBusiness._id}`);
-    console.log(`  Name:        ${existingBusiness.name}`);
-    console.log(`  Vertical:    ${existingBusiness.businessType}`);
-    console.log(`  Slug:        ${existingBusiness.slug}`);
-    console.log(`  Created By:  ${superAdmin.email} (${superAdmin._id})`);
-  } else {
-    const newBusiness = new Business({
-      name: 'Sample Business 1',
-      slug: 'sample-business-1',
-      businessType: defaultTypeName,
-      createdBy: superAdmin._id,
-      content: sampleContent,
-    });
-    await newBusiness.save();
-    console.log(`✓ Sample Business 1 successfully created and attached to Super Admin.`);
-    console.log(`  Business ID: ${newBusiness._id}`);
-    console.log(`  Name:        ${newBusiness.name}`);
-    console.log(`  Vertical:    ${newBusiness.businessType}`);
-    console.log(`  Slug:        ${newBusiness.slug}`);
-    console.log(`  Created By:  ${superAdmin.email} (${superAdmin._id})`);
+    await Promise.all([
+      Inquiry.deleteMany({ businessId: existingBusiness._id }),
+      HomeContentModel.deleteMany({ businessId: existingBusiness._id }),
+      AboutContentModel.deleteMany({ businessId: existingBusiness._id }),
+      CatalogModel.deleteMany({ businessId: existingBusiness._id }),
+      Business.deleteOne({ _id: existingBusiness._id }),
+    ]);
+    console.log(`✓ Deleted existing records and inquiries for 'sample-business-1'.`);
   }
+
+  const newBusiness = new Business({
+    name: 'Sample Business 1',
+    slug: 'sample-business-1',
+    businessType: defaultTypeName,
+    tagline: sampleContent.identity.tagline,
+    category: sampleContent.identity.category,
+    logoUrl: sampleContent.identity.logoUrl,
+    contact: validatedContact,
+    createdBy: superAdmin._id,
+  });
+  await newBusiness.save();
+
+  await Promise.all([
+    HomeContentModel.create({
+      businessId: newBusiness._id,
+      ...validatedHome,
+    }),
+    AboutContentModel.create({
+      businessId: newBusiness._id,
+      ...validatedAbout,
+    }),
+    CatalogModel.create({
+      businessId: newBusiness._id,
+      ...validatedCatalog,
+    }),
+  ]);
+  console.log(`✓ Sample Business 1 successfully created and attached to Super Admin.`);
+  console.log(`  Business ID: ${newBusiness._id}`);
+  console.log(`  Name:        ${newBusiness.name}`);
+  console.log(`  Vertical:    ${newBusiness.businessType}`);
+  console.log(`  Slug:        ${newBusiness.slug}`);
+  console.log(`  Created By:  ${superAdmin.email} (${superAdmin._id})`);
 
   console.log(`\nPreview URLs for Sample Business 1 (Active Hash: ${activeHash}):`);
   console.log(` - Home:    http://localhost:3000/${activeHash}/sample-business-1`);
   console.log(` - About:   http://localhost:3000/${activeHash}/sample-business-1/about`);
+  console.log(` - Catalog: http://localhost:3000/${activeHash}/sample-business-1/catalog`);
   console.log(` - Contact: http://localhost:3000/${activeHash}/sample-business-1/contact`);
 
   await mongoose.disconnect();

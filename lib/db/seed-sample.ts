@@ -1,8 +1,18 @@
 import { connectToDatabase } from '@/lib/db/mongoose';
 import { Business } from '@/models/Business';
+import { HomeContentModel } from '@/models/HomeContent';
+import { AboutContentModel } from '@/models/AboutContent';
+import { CatalogModel } from '@/models/Catalog';
+import { Inquiry } from '@/models/Inquiry';
 import { User } from '@/models/User';
 import { getEnv } from '@/lib/config/env';
 import { AuthService } from '@/lib/services/auth.service';
+import {
+  ContactInfoSchema,
+  HomeContentSchema,
+  AboutContentSchema,
+  BusinessCatalogSchema,
+} from '@/lib/contracts/business.contract';
 
 let isSeeding = false;
 
@@ -15,11 +25,6 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
   try {
     await connectToDatabase();
 
-    const existing = await Business.findOne({ slug: 'sample-business-1' });
-    if (existing) {
-      return;
-    }
-
     await AuthService.ensureSuperAdminProvisioned();
 
     const env = getEnv();
@@ -28,13 +33,25 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
       return;
     }
 
-  const sampleContent = {
-    identity: {
+    // Delete existing sample-business-1 and all its cascaded entities
+    const existing = await Business.findOne({ slug: 'sample-business-1' });
+    if (existing) {
+      await Promise.all([
+        Inquiry.deleteMany({ businessId: existing._id }),
+        HomeContentModel.deleteMany({ businessId: existing._id }),
+        AboutContentModel.deleteMany({ businessId: existing._id }),
+        CatalogModel.deleteMany({ businessId: existing._id }),
+        Business.deleteOne({ _id: existing._id }),
+      ]);
+    }
+
+    const sampleIdentity = {
       tagline: 'Crafting timeless spaces and iconic brand environments',
       category: 'Architecture & Design Studio',
       logoUrl: '',
-    },
-    contact: {
+    };
+
+    const sampleContact = {
       email: 'studio@samplebusiness1.com',
       phone: '+1 (512) 890-2345',
       whatsapp: '+15128902345',
@@ -55,8 +72,9 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
         { platform: 'Instagram', url: 'https://instagram.com' },
         { platform: 'Twitter', url: 'https://twitter.com' },
       ],
-    },
-    home: {
+    };
+
+    const sampleHome = {
       hero: {
         badgeText: '2026 Architectural Excellence Honoree',
         headline: 'Designing Spaces That Inspire Human Potential',
@@ -68,9 +86,9 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
         },
         secondaryCta: {
           label: 'Book a Consultation',
-          href: '/00000/sample-business-1/contact',
+          href: '/contact',
         },
-        mediaUrl: '',
+        mediaUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
       },
       socialProof: {
         headline: 'Trusted by industry leaders and visionary developers worldwide',
@@ -94,72 +112,79 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
             iconName: 'Building2',
           },
           {
-            title: 'Sustainable Interior Craft',
+            title: 'Sustainable Interior Architecture',
             tag: 'Interiors',
             description:
-              'Bespoke material sourcing, acoustic optimization, and energy-neutral lighting architectures tailored to daily human flow.',
-            iconName: 'Sparkles',
+              'Bio-based material palettes, acoustic optimization, and dynamic daylighting strategies engineered for occupant vitality.',
+            iconName: 'Layers',
           },
           {
-            title: 'Digital Spatial Modeling',
-            tag: 'Innovation',
+            title: 'Parametric Envelope Engineering',
+            tag: 'Engineering',
             description:
-              'Immersive photorealistic simulations and BIM integration ensuring flawless precision from drafting table to construction site.',
-            iconName: 'Layers',
+              'High-performance facade systems, computational thermal modeling, and net-positive carbon building envelopes.',
+            iconName: 'Compass',
           },
         ],
       },
       spotlight: {
-        title: 'The Lumina Pavilion: Carbon-Neutral Mastery',
+        title: 'The Solstice Pavilion: A Net-Zero Landmark',
         description:
-          'Recognized as the 2025 Sustainable Commercial Project of the Year, incorporating bio-adaptive timber and passive geothermal cooling.',
+          'Set into the rolling limestone hills of the Texas Hill Country, the Solstice Pavilion is an exploration of passive thermal design, locally quarried stone, and mass-timber structural frames.',
         highlights: [
-          { label: 'Energy Reduction', value: '72%' },
-          { label: 'Embodied Carbon', value: 'Net Zero' },
-          { label: 'Natural Daylight', value: '94% Floor Coverage' },
+          { label: 'Energy Offset', value: '100% Solar' },
+          { label: 'Embodied Carbon', value: '-42% Net' },
+          { label: 'Timeline', value: '14 Months' },
         ],
         cta: {
           label: 'View Case Study',
-          href: '/00000/sample-business-1/about',
+          href: '#features',
         },
+        mediaUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
       },
       process: {
-        sectionTitle: 'Our Collaborative Process',
+        sectionTitle: 'Our Collaborative Delivery Methodology',
         sectionSubtitle:
-          'A four-phase operational framework designed for absolute clarity, predictable milestones, and zero budgetary surprises.',
+          'A rigorous, transparent four-stage progression that ensures creative ambition aligns seamlessly with budget and timeline.',
         steps: [
           {
             stepNumber: 1,
-            title: 'Discovery & Spatial Programming',
-            description: 'We delve into your operational goals, brand aesthetic, and environmental site parameters.',
+            title: 'Discovery & Spatial Feasibility',
+            description:
+              'Immersion into brand culture, zoning requirements, contextual site dynamics, and financial modeling.',
           },
           {
             stepNumber: 2,
-            title: 'Concept & Schematic Modeling',
-            description: 'Exploration of volumetric forms, daylight dynamics, and tactile material palettes in 3D.',
+            title: 'Concept & Volumetric Studies',
+            description:
+              'Iterative physical and 3D parametric massing models exploring light vectors, material weights, and circulation flow.',
           },
           {
             stepNumber: 3,
-            title: 'Detailed Technical Documentation',
-            description: 'Precision engineering blueprints, municipal permitting, and contractor specification packages.',
+            title: 'Detailed Engineering & Specification',
+            description:
+              'BIM coordination, structural calculation sets, artisan fabrication specifications, and permit documentation.',
           },
           {
             stepNumber: 4,
-            title: 'Construction Oversight & Handover',
-            description: 'On-site quality verification, artisan coordination, and turnkey project delivery.',
+            title: 'Site Stewardship & Commissioning',
+            description:
+              'Dedicated construction observation, milestone verification, acoustic commissioning, and handover rituals.',
           },
         ],
       },
       testimonials: {
-        sectionTitle: 'Client Testimonials',
-        sectionSubtitle: 'Hear directly from the visionaries and enterprise leaders who inhabit our spaces every day.',
+        sectionTitle: 'Client Perspectives & Endorsements',
+        sectionSubtitle:
+          'Hear from founders, cultural directors, and development partners whose visions we have transformed into built reality.',
         items: [
           {
-            authorName: 'Elena Rostova',
-            roleOrCompany: 'Managing Director, Nexa Capital',
+            authorName: 'Evelyn Sterling',
+            roleOrCompany: 'CEO, Apex Life Sciences Campus',
             rating: 5,
             quote:
-              'Sample Business 1 transformed our global headquarters into an architectural triumph. The harmony between natural light and structural minimalism has redefined our team’s creative energy.',
+              'Sample Business 1 brought an unprecedented caliber of spatial intelligence to our Austin headquarters. The building is not only an architectural triumph—it has actively supercharged our team recruitment and retention.',
+            avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
           },
           {
             authorName: 'Marcus Vance',
@@ -182,11 +207,12 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
         subheadline: 'Schedule a private advisory consultation with our principal design directors.',
         primaryCta: {
           label: 'Schedule Consultation',
-          href: '/00000/sample-business-1/contact',
+          href: '/contact',
         },
       },
-    },
-    about: {
+    };
+
+    const sampleAbout = {
       hero: {
         headline: 'Pioneering the Intersection of Structural Elegance and Human Well-Being',
         missionStatement:
@@ -240,26 +266,108 @@ export async function ensureSampleBusinessSeed(): Promise<void> {
           },
         ],
       },
-    },
-    contactPage: {
-      headline: 'Let’s Start a Conversation',
-      subheadline:
-        'Whether you’re planning a flagship corporate campus, bespoke residence, or cultural venue, our team is ready to collaborate.',
-      directChannelsHeadline: 'Studio Coordinates',
-      inquiryButtonLabel: 'Send Inquiry to Studio',
-    },
-  };
+    };
 
-  const sampleBusiness = new Business({
-    name: 'Sample Business 1',
-    slug: 'sample-business-1',
-    createdBy: superAdmin._id,
-    content: sampleContent,
-  });
+    const sampleCatalog = {
+      categories: [
+        { id: 'cat-all', name: 'All Services' },
+        { id: 'cat-masterplan', name: 'Masterplanning' },
+        { id: 'cat-interior', name: 'Interior Curation' },
+        { id: 'cat-feasibility', name: 'Feasibility & Advisory' },
+      ],
+      items: [
+        {
+          id: 'item-masterplan-civic',
+          name: 'Civic & Cultural Masterplan Package',
+          price: '$45,000',
+          categoryIds: ['cat-masterplan'],
+        },
+        {
+          id: 'item-residential-bespoke',
+          name: 'Bespoke Private Residence Commission',
+          price: '$85,000',
+          categoryIds: ['cat-masterplan'],
+        },
+        {
+          id: 'item-adaptive-reuse',
+          name: 'Historic Heritage Adaptive Reuse Analysis',
+          price: '$28,000',
+          categoryIds: ['cat-masterplan', 'cat-feasibility'],
+        },
+        {
+          id: 'item-interior-curation',
+          name: 'Full-Scale Interior Palette & Furniture Specification',
+          price: '$18,500',
+          categoryIds: ['cat-interior'],
+        },
+        {
+          id: 'item-acoustic-consult',
+          name: 'Architectural Acoustic & Spatial Audio Modeling',
+          price: '$12,000',
+          categoryIds: ['cat-interior'],
+        },
+        {
+          id: 'item-biophilic',
+          name: 'Biophilic Material Selection & Lifecycle Audit',
+          price: '$5,500',
+          categoryIds: ['cat-interior'],
+        },
+        {
+          id: 'item-zoning',
+          name: 'Municipal Zoning & Permitting Package',
+          price: '$7,800',
+          categoryIds: ['cat-feasibility'],
+        },
+        {
+          id: 'item-leed',
+          name: 'LEED Platinum & Zero-Carbon Certification Strategy',
+          price: '$9,500',
+          categoryIds: ['cat-feasibility'],
+        },
+        {
+          id: 'item-feasibility',
+          name: 'Structural Feasibility Due Diligence',
+          price: '$4,500',
+          categoryIds: ['cat-feasibility'],
+        },
+      ],
+    };
 
-  await sampleBusiness.save();
-} finally {
-  isSeeding = false;
+    // Strictly validate seed structures against central contracts
+    const validatedContact = ContactInfoSchema.parse(sampleContact);
+    const validatedHome = HomeContentSchema.parse(sampleHome);
+    const validatedAbout = AboutContentSchema.parse(sampleAbout);
+    const validatedCatalog = BusinessCatalogSchema.parse(sampleCatalog);
+
+    // 1. Create Core Business with Identity & Contact Info
+    const sampleBusiness = new Business({
+      name: 'Sample Business 1',
+      slug: 'sample-business-1',
+      businessType: 'Architecture & Design Studio',
+      tagline: sampleIdentity.tagline,
+      category: sampleIdentity.category,
+      logoUrl: sampleIdentity.logoUrl,
+      contact: validatedContact,
+      createdBy: superAdmin._id,
+    });
+    await sampleBusiness.save();
+
+    // 2. Create Page-Specific Content Records Linked via businessId
+    await Promise.all([
+      HomeContentModel.create({
+        businessId: sampleBusiness._id,
+        ...validatedHome,
+      }),
+      AboutContentModel.create({
+        businessId: sampleBusiness._id,
+        ...validatedAbout,
+      }),
+      CatalogModel.create({
+        businessId: sampleBusiness._id,
+        ...validatedCatalog,
+      }),
+    ]);
+  } finally {
+    isSeeding = false;
+  }
 }
-}
-

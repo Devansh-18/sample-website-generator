@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { BusinessRepository, TenantContext } from '../lib/repositories/business.repository';
+import { CatalogRepository } from '../lib/repositories/catalog.repository';
 import { Business } from '../models/Business';
+import { CatalogModel } from '../models/Catalog';
 
 vi.mock('../lib/db/mongoose', () => ({
   connectToDatabase: vi.fn().mockResolvedValue(true),
@@ -13,6 +15,18 @@ vi.mock('../models/Business', () => {
       findOne: vi.fn(),
       countDocuments: vi.fn(),
       deleteOne: vi.fn(),
+      distinct: vi.fn(),
+    },
+  };
+});
+
+vi.mock('../models/Catalog', () => {
+  return {
+    CatalogModel: {
+      distinct: vi.fn(),
+    },
+    Catalog: {
+      distinct: vi.fn(),
     },
   };
 });
@@ -96,5 +110,44 @@ describe('Multi-Tenant Data Isolation Logic', () => {
       })
     );
   });
-});
 
+  it('strictly scopes getDistinctCategories to tenant businesses for regular admins', async () => {
+    const mockSelect = vi.fn().mockReturnThis();
+    const mockLean = vi.fn().mockResolvedValue([{ _id: '507f191e810c19729de860ea' }]);
+
+    vi.mocked(Business.find).mockReturnValue({
+      select: mockSelect,
+      lean: mockLean,
+    } as unknown as ReturnType<typeof Business.find>);
+
+    vi.mocked(CatalogModel.distinct).mockResolvedValue(['Appetizers', 'Entrees'] as never);
+
+    const categories = await CatalogRepository.getDistinctCategories(adminA);
+
+    expect(Business.find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        createdBy: expect.anything(),
+      })
+    );
+    expect(CatalogModel.distinct).toHaveBeenCalledWith(
+      'categories.name',
+      expect.objectContaining({
+        businessId: expect.anything(),
+      })
+    );
+    expect(categories).toEqual(['Appetizers', 'Entrees']);
+  });
+
+  it('does NOT scope getDistinctCategories to tenant businesses for super_admin', async () => {
+    vi.mocked(CatalogModel.distinct).mockResolvedValue(['Desserts', 'Beverages'] as never);
+
+    const categories = await CatalogRepository.getDistinctCategories(superAdmin);
+
+    expect(Business.find).not.toHaveBeenCalled();
+    expect(CatalogModel.distinct).toHaveBeenCalledWith(
+      'categories.name',
+      {}
+    );
+    expect(categories).toEqual(['Beverages', 'Desserts']);
+  });
+});

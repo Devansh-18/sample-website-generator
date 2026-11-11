@@ -1,6 +1,13 @@
-import { generateCloudinarySignature } from '@/lib/media/cloudinary';
+import mongoose from 'mongoose';
+import { generateCloudinarySignature, getCloudinaryClient } from '@/lib/media/cloudinary';
 import { MediaRepository } from '@/lib/repositories/media.repository';
 import { TenantContext } from '@/lib/repositories/business.repository';
+import { connectToDatabase } from '@/lib/db/mongoose';
+import { Business } from '@/models/Business';
+import { HomeContentModel } from '@/models/HomeContent';
+import { AboutContentModel } from '@/models/AboutContent';
+import { Media } from '@/models/Media';
+import { getEnv } from '@/lib/config/env';
 import {
   MediaSignRequest,
   MediaSignResponse,
@@ -98,5 +105,147 @@ export class MediaService {
       uploadedBy: m.uploadedBy.toString(),
       createdAt: m.createdAt,
     }));
+  }
+
+  /**
+   * Checks whether a given image URL is actively referenced by any Business, HomeContent, or AboutContent document.
+   */
+  static async isMediaInUse(url: string, excludeBusinessId?: string): Promise<boolean> {
+    if (!url || typeof url !== 'string' || !url.trim()) return false;
+    await connectToDatabase();
+
+    const normalizedUrl = url.trim();
+
+    const businessExclude = excludeBusinessId
+      ? { _id: { $ne: new mongoose.Types.ObjectId(excludeBusinessId) } }
+      : {};
+    const contentExclude = excludeBusinessId
+      ? { businessId: { $ne: new mongoose.Types.ObjectId(excludeBusinessId) } }
+      : {};
+
+    // 1. Check Business logoUrl
+    const business = await Business.findOne({
+      logoUrl: normalizedUrl,
+      ...businessExclude,
+    })
+      .select('_id')
+      .lean();
+    if (business) return true;
+
+    // 2. Check HomeContent sections (hero, spotlight, features, testimonials)
+    const home = await HomeContentModel.findOne({
+      ...contentExclude,
+      $or: [
+        { 'hero.mediaUrl': normalizedUrl },
+        { 'spotlight.mediaUrl': normalizedUrl },
+        { 'features.items.imageUrl': normalizedUrl },
+        { 'testimonials.items.avatarUrl': normalizedUrl },
+      ],
+    })
+      .select('_id')
+      .lean();
+    if (home) return true;
+
+    // 3. Check AboutContent team member avatars
+    const about = await AboutContentModel.findOne({
+      ...contentExclude,
+      'team.members.avatarUrl': normalizedUrl,
+    })
+      .select('_id')
+      .lean();
+    if (about) return true;
+
+    return false;
+  }
+
+  /**
+   * Deletes an image from Cloudinary and Media collection IF no other place in the database uses it.
+   */
+  static async deleteMediaIfUnused(url: string, excludeBusinessId?: string): Promise<boolean> {
+    if (!url || typeof url !== 'string' || !url.trim()) return false;
+    await connectToDatabase();
+
+    const inUse = await this.isMediaInUse(url, excludeBusinessId);
+    if (inUse) {
+      return false; // Still referenced elsewhere, skip cloud deletion
+    }
+
+    // Try finding the record in Media collection
+    const media = await Media.findOne({
+      $or: [{ secureUrl: url.trim() }, { url: url.trim() }],
+    });
+
+    if (media && media.publicId) {
+      try {
+        const client = getCloudinaryClient();
+        await client.uploader.destroy(media.publicId);
+      } catch (err) {
+        console.error(`Failed to destroy Cloudinary asset "${media.publicId}":`, err);
+      }
+      await Media.deleteOne({ _id: media._id });
+      return true;
+    }
+
+    // If not in Media collection, check if it's a Cloudinary asset belonging to our cloud
+    try {
+      const env = getEnv();
+      if (url.includes(`res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}`)) {
+        const match = url.match(/\/upload\/(?:v\d+\/)?([^\.]+)/);
+        if (match && match[1]) {
+          const publicId = match[1];
+          const client = getCloudinaryClient();
+          await client.uploader.destroy(publicId);
+          return true;
+        }
+      }
+    } catch (err) {
+      console.error('Failed to parse Cloudinary URL for cleanup:', err);
+    }
+
+    return false;
+  }
+
+  /**
+   * Cleans up an array of candidate URLs that were removed during an update or deletion.
+   */
+  static async cleanupOrphanedMedia(candidateUrls: string[], excludeBusinessId?: string): Promise<number> {
+    const validUrls = Array.from(new Set(candidateUrls.filter((u) => u && typeof u === 'string' && u.trim().length > 0)));
+    let deletedCount = 0;
+    for (const url of validUrls) {
+      const deleted = await this.deleteMediaIfUnused(url, excludeBusinessId);
+      if (deleted) deletedCount++;
+    }
+    return deletedCount;
+  }
+
+  /**
+   * Deletes a media asset by ID via user action in the Media Library.
+   * Strictly prevents deletion if the media is actively referenced by any business entity.
+   */
+  static async deleteMediaById(id: string, tenant: TenantContext): Promise<{ success: boolean; message?: string }> {
+    await connectToDatabase();
+    const media = await MediaRepository.findById(id);
+    if (!media) {
+      throw new Error('Media asset not found');
+    }
+
+    if (tenant.role !== 'super_admin' && media.uploadedBy.toString() !== tenant.userId) {
+      throw new Error('Unauthorized to delete this media asset');
+    }
+
+    const inUse = await this.isMediaInUse(media.secureUrl);
+    if (inUse) {
+      throw new Error('Cannot delete photo: it is actively used by a business page or section.');
+    }
+
+    try {
+      const client = getCloudinaryClient();
+      await client.uploader.destroy(media.publicId);
+    } catch (err) {
+      console.error(`Cloudinary deletion error for "${media.publicId}":`, err);
+    }
+
+    await MediaRepository.delete(id, tenant);
+    return { success: true };
   }
 }

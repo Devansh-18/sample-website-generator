@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { MotionFadeUp } from '@/components/motion/MotionFadeUp';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { ButtonComponent, HeritagePillButton } from '@/components/buttons/Button0';
-import { getFallbackImage } from '@/lib/media/fallback';
 
 export interface HeroProps {
   badgeText?: string;
@@ -43,7 +43,8 @@ export function HeroSplitShowcase({
   headingClass = '',
   ButtonComponent = HeritagePillButton,
 }: HeroProps) {
-  const resolvedImage = mediaUrl || getFallbackImage(businessType, 'hero');
+  const shouldReduceMotion = useReducedMotion();
+  const resolvedImage = mediaUrl;
 
   return (
     <section className="relative pt-20 pb-12 sm:pt-24 sm:pb-16 md:pt-28 md:pb-20 lg:pt-30 lg:pb-24 overflow-hidden">
@@ -63,10 +64,26 @@ export function HeroSplitShowcase({
           <div className="lg:col-span-7 flex flex-col items-start space-y-6">
             {badgeText && (
               <MotionFadeUp delay={0.05}>
-                <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-(--accent)/15 text-(--accent) border border-(--accent)/30 text-xs font-bold uppercase tracking-wider shadow-2xs">
+                {/* Floating animation rotating smoothly from -3deg to 3deg */}
+                <motion.div
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : {
+                          rotate: [-3, 3, -3],
+                          y: [-4, 4, -4],
+                        }
+                  }
+                  transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-(--accent)/15 text-(--accent) border border-(--accent)/30 text-xs font-bold uppercase tracking-wider shadow-2xs select-none"
+                >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{badgeText}</span>
-                </div>
+                </motion.div>
               </MotionFadeUp>
             )}
 
@@ -85,11 +102,18 @@ export function HeroSplitShowcase({
             </MotionFadeUp>
 
             {/* Strict Button Hierarchy using ButtonComponent */}
-            <MotionFadeUp delay={0.35}>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2 w-full sm:w-auto">
+            <MotionFadeUp delay={0.35} className="w-full">
+              <div
+                className={
+                  secondaryCta
+                    ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 w-full sm:w-fit'
+                    : 'flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2 w-full sm:w-auto'
+                }
+              >
                 <ButtonComponent
                   variant="primary"
                   href={primaryCta.href}
+                  className="w-full h-full text-center justify-center sm:min-w-44 sm:whitespace-nowrap"
                   icon={<ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />}
                 >
                   {primaryCta.label}
@@ -99,6 +123,7 @@ export function HeroSplitShowcase({
                   <ButtonComponent
                     variant="secondary"
                     href={secondaryCta.href}
+                    className="w-full h-full text-center justify-center sm:min-w-44 sm:whitespace-nowrap"
                   >
                     {secondaryCta.label}
                   </ButtonComponent>

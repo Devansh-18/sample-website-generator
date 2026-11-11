@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleApiError } from '@/lib/auth/api-guard';
-import { UpdateBusinessInputSchema } from '@/lib/contracts/business.contract';
+import {
+  UpdateBusinessInputSchema,
+  HomeContentSchema,
+  AboutContentSchema,
+  BusinessCatalogSchema,
+} from '@/lib/contracts/business.contract';
 import { BusinessService } from '@/lib/services/business.service';
 
 interface RouteContext {
@@ -20,7 +25,13 @@ export async function GET(
       role: session.role,
     });
 
-    return NextResponse.json({ business });
+    const [home, about, catalog] = await Promise.all([
+      BusinessService.getHomeContent(id),
+      BusinessService.getAboutContent(id),
+      BusinessService.getCatalog(id),
+    ]);
+
+    return NextResponse.json({ business, home, about, catalog });
   } catch (err) {
     return handleApiError(err);
   }
@@ -50,7 +61,52 @@ export async function PUT(
       parsed.data
     );
 
-    return NextResponse.json({ business: updated });
+    let savedHome = null;
+    let savedAbout = null;
+    let savedCatalog = null;
+
+    if (body.home) {
+      const parsedHome = HomeContentSchema.safeParse(body.home);
+      if (parsedHome.success) {
+        savedHome = await BusinessService.updateHomeContent(id, parsedHome.data);
+      } else {
+        return NextResponse.json(
+          { error: parsedHome.error.issues?.[0]?.message || 'Invalid home content payload' },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (body.about) {
+      const parsedAbout = AboutContentSchema.safeParse(body.about);
+      if (parsedAbout.success) {
+        savedAbout = await BusinessService.updateAboutContent(id, parsedAbout.data);
+      } else {
+        return NextResponse.json(
+          { error: parsedAbout.error.issues?.[0]?.message || 'Invalid about content payload' },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (body.catalog) {
+      const parsedCatalog = BusinessCatalogSchema.safeParse(body.catalog);
+      if (parsedCatalog.success) {
+        savedCatalog = await BusinessService.updateCatalog(id, parsedCatalog.data);
+      } else {
+        return NextResponse.json(
+          { error: parsedCatalog.error.issues?.[0]?.message || 'Invalid catalog payload' },
+          { status: 400 }
+        );
+      }
+    }
+
+    return NextResponse.json({
+      business: updated,
+      home: savedHome,
+      about: savedAbout,
+      catalog: savedCatalog,
+    });
   } catch (err) {
     return handleApiError(err);
   }

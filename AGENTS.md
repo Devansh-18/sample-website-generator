@@ -35,3 +35,24 @@ Before writing or modifying service methods, route handlers, or tests:
 2. **Review Side Effects in Critical Paths**: Ensure user authentication / login endpoints execute minimal, non-blocking operations without bundling heavy background seeding.
 3. **Verify That Tests Actually Fail on Real Breakages**: Run test cases against the failure conditions to ensure assertions are active and exercising runtime code rather than passing unconditionally on static schemas.
 
+### 4. Animation & Scroll Performance: CSS-First Principle
+- **Prefer Declarative CSS Over JS Scroll Listeners**:
+  For scroll-pinned, stacking, or curtain parallax effects, always use browser-native CSS (`position: sticky`, `z-index`, `min-h-screen`) rather than JavaScript animation hooks (`useScroll`, `useTransform`, or manual window scroll listeners).
+- **Understand Compositor vs. Main-Thread Decoupling**:
+  Browser scrolling happens on the asynchronous GPU compositor thread. Any JS-driven translation (`translateY`) countering scroll introduces an unavoidable 1-frame asynchronous latency between compositor scroll and JS execution, resulting in visible micro-stutter / shivering on 60Hz/120Hz displays.
+- **Avoid Over-Engineering with State & DOM Measurement**:
+  Never reach for `useEffect`, `useState`, `offsetHeight` polling, or resize listeners to calculate layout coordinates if standard CSS box models (`min-h-screen`, `sticky -top-...`) achieve the same visual outcome cleanly and declaratively with zero CPU usage.
+- **Alpha-Aware Shadows for Vector Geometry**:
+  When applying elevation shadows to containers that begin with transparent SVG paths or curved dividers, never use rectangular `box-shadow` (which exposes the transparent rectangular div boundary). Use `filter: drop-shadow(...)`, which casts the shadow strictly along the non-transparent alpha contour of the SVG curve.
+
+### 5. Configurable Component Architecture & Motion Isolation Principle
+- **Unified Preset Single Source of Truth**:
+  Every configurable component category (Navbars, Heroes, Cards, Buttons, Footers) MUST strictly resolve its implementation from its corresponding preset folder (`components/navbars/`, `components/heroes/`, `components/cards/`, `components/buttons/`, `components/footers/`) via its registry (`lib/registries/`).
+  When an admin selects a preset (e.g., `Card0`), **ALL cards** across the application (Features, Testimonials, Process Steps, Stats, Pillars, Team) must render from that selected preset. No page or section may bypass the selected preset to render ad-hoc card components.
+- **Motion Isolation & Factory Encapsulation**:
+  `components/motion/` is an internal animation primitive factory (holding `MotionHoverCard`, `TiltCard`, `MotionFadeUp`, etc.). Its components must NEVER be imported directly by main pages or ad-hoc section components for cards.
+  The preset component (e.g., `Card0.tsx`) internally chooses whether and how to consume motion primitives. Future presets (e.g., `Card1.tsx`) may use pure CSS or different effects without touching `framer-motion`, and the consumer pages must remain completely decoupled from motion libraries.
+- **Strict Extensibility Contract**:
+  Adding a new design preset (e.g., `Card1`, `Navbar1`, `Button1`) requires ONLY creating the file in its component folder and registering it in its registry. Zero modifications to consumer pages or routing code should be needed.
+
+

@@ -28,7 +28,7 @@ export function NavbarContainer({ children, className = '' }: NavbarContainerPro
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         className ? className : isScrolled
-          ? 'bg-(--background)/85 backdrop-blur-md border-b border-(--border)/80 shadow-xs py-3.5'
+          ? 'bg-(--background)/85 backdrop-blur-md border-b border-(--border)/40 shadow-xs py-3.5'
           : 'bg-transparent border-b border-transparent py-5'
       }`}
     >

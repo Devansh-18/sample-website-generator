@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   FolderOpen,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
@@ -40,6 +41,10 @@ export function MediaUploader({
   const [savedMedia, setSavedMedia] = useState<MediaOutput[]>([]);
   const [isLoadingSaved, setIsLoadingSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setSelectedUrl(currentValue || '');
+  }, [currentValue]);
 
   // Fetch saved media filtered by businessType
   useEffect(() => {
@@ -76,6 +81,29 @@ export function MediaUploader({
     setSelectedUrl(media.secureUrl);
     if (onMediaSelected) onMediaSelected(media.secureUrl);
     if (onMediaUploaded) onMediaUploaded(media);
+  };
+
+  const handleDeleteSavedMedia = async (item: MediaOutput) => {
+    if (!confirm('Are you sure you want to permanently delete this photo from cloud storage?')) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/media?id=${encodeURIComponent(item.id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to delete media asset');
+        return;
+      }
+      setSavedMedia((prev) => prev.filter((m) => m.id !== item.id));
+      if (selectedUrl === item.secureUrl) {
+        setSelectedUrl('');
+        if (onMediaSelected) onMediaSelected('');
+      }
+    } catch {
+      alert('Network error while deleting media asset');
+    }
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -267,7 +295,7 @@ export function MediaUploader({
                   <div
                     key={item.id}
                     onClick={() => handleSelectMedia(item)}
-                    className={`relative rounded-md overflow-hidden aspect-video border-2 cursor-pointer transition-all ${
+                    className={`group relative rounded-md overflow-hidden aspect-video border-2 cursor-pointer transition-all ${
                       isSelected
                         ? 'border-emerald-600 ring-2 ring-emerald-400'
                         : 'border-transparent hover:border-slate-300'
@@ -284,6 +312,17 @@ export function MediaUploader({
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       </div>
                     )}
+                    <button
+                      type="button"
+                      title="Permanently delete from cloud storage"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteSavedMedia(item);
+                      }}
+                      className="absolute bottom-1 right-1 p-1 bg-red-600/90 hover:bg-red-700 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity shadow-xs"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
                   </div>
                 );
               })}

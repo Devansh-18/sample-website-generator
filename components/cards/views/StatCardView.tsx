@@ -1,21 +1,15 @@
-'use client';
-
 import React from 'react';
+import { StatCardProps } from '../types';
 
-interface StatCardProps {
-  metric: string;
-  label: string;
-  suffix?: string;
-  description?: string;
-  headingClass?: string;
-}
-
-export function StatCard({ metric, label, suffix, description, headingClass = '' }: StatCardProps) {
+export function StatCardView({
+  metric,
+  label,
+  suffix,
+  description,
+  headingClass = '',
+}: StatCardProps) {
   return (
-    <div
-      style={{ borderRadius: 'var(--radius)' }}
-      className="h-full w-full p-6 sm:p-7 bg-(--card-bg) border border-(--border) shadow-xs flex flex-col justify-between space-y-3 transition-all duration-300 hover:border-(--primary)/30 hover:shadow-md"
-    >
+    <div className="flex flex-col justify-between space-y-3 h-full">
       <div className="flex items-baseline space-x-1">
         <span className={`text-3xl sm:text-4xl font-extrabold tracking-tight text-(--text) ${headingClass}`}>
           {metric}
@@ -37,3 +31,4 @@ export function StatCard({ metric, label, suffix, description, headingClass = ''
     </div>
   );
 }
+

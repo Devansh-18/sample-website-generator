@@ -20,6 +20,7 @@ describe('UI Short Hash Codec', () => {
       footerIndex: 2,
       buttonIndex: 1,
       radiusIndex: 1,
+      catalogIndex: 0,
     };
 
     const hash = encodeUiHash(input);
@@ -40,6 +41,7 @@ describe('UI Short Hash Codec', () => {
       footerIndex: 15,
       buttonIndex: 15,
       radiusIndex: 7,
+      catalogIndex: 0,
     };
 
     const hash = encodeUiHash(maxInput);
@@ -58,5 +60,69 @@ describe('UI Short Hash Codec', () => {
   it('safely handles invalid characters without throwing', () => {
     const decoded = decodeUiHash('!!$$%%');
     expect(decoded).toEqual(DEFAULT_UI_INDICES);
+  });
+
+  it('correctly roundtrips custom craftingMask in extended UI hashes', () => {
+    const customWithCrafting: UiConfigIndices = {
+      themeIndex: 2,
+      fontIndex: 1,
+      navbarIndex: 0,
+      heroIndex: 0,
+      servicesIndex: 0,
+      footerIndex: 0,
+      buttonIndex: 1,
+      radiusIndex: 2,
+      catalogIndex: 0,
+      craftingMask: 34, // custom crafting selection
+    };
+
+    const hash = encodeUiHash(customWithCrafting);
+    expect(hash).toHaveLength(7);
+
+    const decoded = decodeUiHash(hash);
+    expect(decoded).toEqual(customWithCrafting);
+  });
+
+  it('correctly roundtrips catalogIndex in extended UI hashes and produces distinct hashes', () => {
+    const baseInput: UiConfigIndices = {
+      themeIndex: 1,
+      fontIndex: 0,
+      navbarIndex: 0,
+      heroIndex: 0,
+      servicesIndex: 0,
+      footerIndex: 0,
+      buttonIndex: 0,
+      radiusIndex: 0,
+      catalogIndex: 0,
+    };
+
+    const hash0 = encodeUiHash(baseInput);
+    expect(hash0).toHaveLength(6);
+    expect(decodeUiHash(hash0).catalogIndex ?? 0).toBe(0);
+
+    const inputCatalog1: UiConfigIndices = {
+      ...baseInput,
+      catalogIndex: 1,
+    };
+
+    const hash1 = encodeUiHash(inputCatalog1);
+    expect(hash1).toHaveLength(7);
+    expect(hash1).not.toBe(hash0);
+
+    const decoded1 = decodeUiHash(hash1);
+    expect(decoded1.catalogIndex).toBe(1);
+    expect(decoded1.themeIndex).toBe(1);
+
+    const inputCatalogWithCrafting: UiConfigIndices = {
+      ...baseInput,
+      catalogIndex: 2,
+      craftingMask: 42,
+    };
+
+    const hash2 = encodeUiHash(inputCatalogWithCrafting);
+    expect(hash2).toHaveLength(7);
+    const decoded2 = decodeUiHash(hash2);
+    expect(decoded2.catalogIndex).toBe(2);
+    expect(decoded2.craftingMask).toBe(42);
   });
 });

@@ -14,6 +14,8 @@ export interface ThemeTokens {
     '--secondary-foreground': string;
     '--background': string;
     '--card-bg': string;
+    '--card-text'?: string;
+    '--card-muted'?: string;
     '--text': string;
     '--muted': string;
     '--accent': string;
@@ -34,6 +36,8 @@ export const themeRegistry: Record<number, ThemeTokens> = {
       '--secondary-foreground': '#294124',
       '--background': '#f0e9da',
       '--card-bg': '#ffffff',
+      '--card-text': '#294124',
+      '--card-muted': '#5a6b57',
       '--text': '#294124',
       '--muted': '#5a6b57',
       '--accent': '#faa61c',
