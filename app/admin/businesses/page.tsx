@@ -2,8 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { getSessionFromCookie } from '@/lib/auth/session';
 import { BusinessService } from '@/lib/services/business.service';
-import { Building2, PlusCircle, ExternalLink, Calendar, Edit3 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Building2, ExternalLink, Calendar, Edit3 } from 'lucide-react';
+import { CreateBusinessDropdown } from '@/components/admin/CreateBusinessDropdown';
 import { encodeUiHash, DEFAULT_UI_INDICES } from '@/lib/ui-hash';
 
 export default async function BusinessesListPage() {
@@ -29,12 +29,7 @@ export default async function BusinessesListPage() {
           </p>
         </div>
 
-        <Link href="/admin/businesses/new">
-          <Button className="flex items-center space-x-2">
-            <PlusCircle className="w-4 h-4" />
-            <span>Add Business</span>
-          </Button>
-        </Link>
+        <CreateBusinessDropdown />
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -45,9 +40,9 @@ export default async function BusinessesListPage() {
             <p className="text-sm text-slate-500 max-w-sm mx-auto">
               Get started by creating your first business.
             </p>
-            <Link href="/admin/businesses/new" className="inline-block pt-2">
-              <Button size="sm">Create Business</Button>
-            </Link>
+            <div className="pt-2">
+              <CreateBusinessDropdown size="sm" />
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">

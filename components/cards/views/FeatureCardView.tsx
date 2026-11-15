@@ -44,14 +44,14 @@ export function FeatureCardView({ item, headingClass = '' }: FeatureCardProps) {
         </div>
 
         {/* Optional Card Image */}
-        {item.imageUrl && (
+        {item.imageUrl?.trim() && (
           <div
             style={{ borderRadius: 'calc(var(--radius) * 0.5)' }}
             className="w-full h-44 overflow-hidden border border-(--border)/60 bg-(--secondary)/30"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={item.imageUrl}
+              src={item.imageUrl.trim()}
               alt={item.title}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               loading="lazy"

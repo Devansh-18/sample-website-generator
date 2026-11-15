@@ -18,6 +18,7 @@ import { MotionStagger, MotionStaggerItem } from '@/components/motion/MotionStag
 import { GlassBlob3D, SectionDivider, SectionBottomSpacer, SectionWalkUpHold, SectionWalkUpReveal } from '@/components/crafting';
 import { resolveBusinessHref } from '@/lib/utils';
 import { ArrowRight } from 'lucide-react';
+import { getFallbackImage } from '@/lib/media/fallback';
 
 interface PageProps {
   params: Promise<{
@@ -312,7 +313,7 @@ export default async function BusinessHomePage({ params, searchParams }: PagePro
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={spotlight.mediaUrl}
+                          src={spotlight.mediaUrl?.trim() || getFallbackImage(business.businessType, 'spotlight')}
                           alt={spotlight.title}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
                           loading="lazy"

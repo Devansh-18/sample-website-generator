@@ -31,6 +31,7 @@ import {
   Home as HomeIcon,
   Info as InfoIcon,
   BookOpen,
+  FileCode2,
 } from 'lucide-react';
 import { encodeUiHash, DEFAULT_UI_INDICES } from '@/lib/ui-hash';
 
@@ -820,13 +821,23 @@ export function BusinessForm({
           </p>
         </div>
 
-        <div className={liveUrl ? 'grid grid-cols-2 gap-3 w-full sm:w-fit' : 'flex items-center'}>
+        <div className="flex flex-wrap items-center gap-2">
+          {!initialBusiness && (
+            <Link
+              href="/admin/businesses/new?mode=json"
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors whitespace-nowrap shadow-2xs"
+            >
+              <FileCode2 className="w-3.5 h-3.5" />
+              <span>Switch to JSON Paste</span>
+            </Link>
+          )}
+
           {liveUrl && (
             <Link
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
             >
               <span>Live Preview</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -835,7 +846,7 @@ export function BusinessForm({
 
           <Link
             href="/admin/businesses"
-            className="w-full inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Businesses List</span>
@@ -935,11 +946,11 @@ export function BusinessForm({
                 <select
                   value={businessType}
                   onChange={(e) => setBusinessType(e.target.value)}
-                  className="flex-1 h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-sm shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-950"
+                  className="flex-1 h-9 rounded-md border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-950"
                 >
-                  <option value="">Select a business type...</option>
+                  <option value="" className="text-slate-500">Select a business type...</option>
                   {availableTypes.map((t) => (
-                    <option key={t.id} value={t.name}>
+                    <option key={t.id} value={t.name} className="text-slate-900">
                       {t.name}
                     </option>
                   ))}
@@ -953,7 +964,7 @@ export function BusinessForm({
                   placeholder="Or define new vertical..."
                   value={newTypeName}
                   onChange={(e) => setNewTypeName(e.target.value)}
-                  className="flex-1 h-8 rounded-md border border-slate-200 px-2.5 text-xs"
+                  className="flex-1 h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950"
                 />
                 <Button
                   type="button"
@@ -1091,7 +1102,7 @@ export function BusinessForm({
                       setHours(updated);
                     }}
                     placeholder="Day range"
-                    className="flex-1 h-7 px-2 border rounded bg-white"
+                    className="flex-1 h-7 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                   />
                   {!h.isClosed ? (
                     <>
@@ -1104,9 +1115,9 @@ export function BusinessForm({
                           setHours(updated);
                         }}
                         placeholder="Open"
-                        className="w-24 h-7 px-2 border rounded bg-white text-center"
+                        className="w-24 h-7 px-2 border border-slate-300 rounded bg-white text-center text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
-                      <span>to</span>
+                      <span className="text-slate-600 font-medium">to</span>
                       <input
                         type="text"
                         value={h.close}
@@ -1116,7 +1127,7 @@ export function BusinessForm({
                           setHours(updated);
                         }}
                         placeholder="Close"
-                        className="w-24 h-7 px-2 border rounded bg-white text-center"
+                        className="w-24 h-7 px-2 border border-slate-300 rounded bg-white text-center text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                     </>
                   ) : (
@@ -1178,14 +1189,14 @@ export function BusinessForm({
                       value={social.platform}
                       onChange={(e) => setSocials(updateItemAt(socials, idx, { platform: e.target.value }))}
                       placeholder="Platform (e.g. Instagram, LinkedIn)"
-                      className="sm:w-44 h-7 px-2 border rounded bg-white"
+                      className="sm:w-44 h-7 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="url"
                       value={social.url}
                       onChange={(e) => setSocials(updateItemAt(socials, idx, { url: e.target.value }))}
                       placeholder="https://instagram.com/yourhandle"
-                      className="flex-1 h-7 px-2 border rounded bg-white"
+                      className="flex-1 h-7 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <button
                       type="button"
@@ -1240,7 +1251,7 @@ export function BusinessForm({
                   value={heroSubheadline}
                   onChange={(e) => setHeroSubheadline(e.target.value)}
                   rows={2}
-                  className="w-full rounded-md border border-slate-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-950"
+                  className="w-full rounded-md border border-slate-300 bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950"
                   placeholder="We partner with visionary founders to create award-winning architecture..."
                   required
                 />
@@ -1324,21 +1335,21 @@ export function BusinessForm({
                       placeholder="Metric (e.g. 10+)"
                       value={m.metric}
                       onChange={(e) => setMetrics(updateItemAt(metrics, idx, { metric: e.target.value }))}
-                      className="sm:col-span-3 h-8 px-2 border rounded font-semibold"
+                      className="sm:col-span-3 h-8 px-2 border border-slate-300 rounded bg-white font-semibold text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="text"
                       placeholder="Suffix (e.g. %, yrs)"
                       value={m.suffix || ''}
                       onChange={(e) => setMetrics(updateItemAt(metrics, idx, { suffix: e.target.value }))}
-                      className="sm:col-span-2 h-8 px-2 border rounded"
+                      className="sm:col-span-2 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="text"
                       placeholder="Label (e.g. Years Experience)"
                       value={m.label}
                       onChange={(e) => setMetrics(updateItemAt(metrics, idx, { label: e.target.value }))}
-                      className="sm:col-span-6 h-8 px-2 border rounded"
+                      className="sm:col-span-6 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <div className="sm:col-span-1 flex justify-end">
                       <button
@@ -1428,7 +1439,7 @@ export function BusinessForm({
                         onChange={(e) =>
                           setFeaturesItems(updateItemAt(featuresItems, idx, { title: e.target.value }))
                         }
-                        className="sm:col-span-2 h-8 px-2 border rounded"
+                        className="sm:col-span-2 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <input
                         type="text"
@@ -1437,7 +1448,7 @@ export function BusinessForm({
                         onChange={(e) =>
                           setFeaturesItems(updateItemAt(featuresItems, idx, { tag: e.target.value }))
                         }
-                        className="h-8 px-2 border rounded"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <input
                         type="text"
@@ -1446,7 +1457,7 @@ export function BusinessForm({
                         onChange={(e) =>
                           setFeaturesItems(updateItemAt(featuresItems, idx, { price: e.target.value }))
                         }
-                        className="h-8 px-2 border rounded"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
@@ -1456,11 +1467,11 @@ export function BusinessForm({
                         onChange={(e) =>
                           setFeaturesItems(updateItemAt(featuresItems, idx, { iconName: e.target.value }))
                         }
-                        className="sm:col-span-3 h-8 px-2 border rounded bg-white"
+                        className="sm:col-span-3 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       >
-                        <option value="">Default / None</option>
+                        <option value="" className="text-slate-500">Default / None</option>
                         {ICON_OPTIONS.map((icon) => (
-                          <option key={icon} value={icon}>
+                          <option key={icon} value={icon} className="text-slate-900">
                             {icon}
                           </option>
                         ))}
@@ -1473,7 +1484,7 @@ export function BusinessForm({
                         setFeaturesItems(updateItemAt(featuresItems, idx, { description: e.target.value }))
                       }
                       rows={2}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <details className="rounded border border-slate-200 bg-slate-50/70 p-2">
                       <summary className="cursor-pointer font-medium text-slate-700 flex items-center justify-between">
@@ -1573,7 +1584,7 @@ export function BusinessForm({
                 value={spotlightDescription}
                 onChange={(e) => setSpotlightDescription(e.target.value)}
                 rows={3}
-                className="w-full rounded-md border border-slate-300 p-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-950"
+                className="w-full rounded-md border border-slate-300 p-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950"
                 placeholder="Tell the story behind your flagship offering, signature project, or experience..."
               />
             </div>
@@ -1595,7 +1606,7 @@ export function BusinessForm({
                           updateItemAt(spotlightHighlights, idx, { label: e.target.value })
                         )
                       }
-                      className="sm:w-44 h-7 px-2 border rounded"
+                      className="sm:w-44 h-7 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="text"
@@ -1606,7 +1617,7 @@ export function BusinessForm({
                           updateItemAt(spotlightHighlights, idx, { value: e.target.value })
                         )
                       }
-                      className="flex-1 h-7 px-2 border rounded"
+                      className="flex-1 h-7 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <button
                       type="button"
@@ -1697,7 +1708,7 @@ export function BusinessForm({
                               })
                             )
                           }
-                          className="w-16 h-8 px-2 border rounded font-semibold text-center"
+                          className="w-16 h-8 px-2 border border-slate-300 rounded bg-white font-semibold text-center text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
                           title="Step Number"
                         />
                         <input
@@ -1707,7 +1718,7 @@ export function BusinessForm({
                           onChange={(e) =>
                             setProcessSteps(updateItemAt(processSteps, idx, { title: e.target.value }))
                           }
-                          className="flex-1 h-8 px-2 border rounded font-semibold text-slate-800"
+                          className="flex-1 h-8 px-2 border border-slate-300 rounded bg-white font-semibold text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                         />
                       </div>
                       <button
@@ -1726,7 +1737,7 @@ export function BusinessForm({
                         setProcessSteps(updateItemAt(processSteps, idx, { description: e.target.value }))
                       }
                       rows={2}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                   </div>
                 ))}
@@ -1811,7 +1822,7 @@ export function BusinessForm({
                             updateItemAt(testimonialsItems, idx, { authorName: e.target.value })
                           )
                         }
-                        className="h-8 px-2 border rounded font-medium"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white font-medium text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <input
                         type="text"
@@ -1822,7 +1833,7 @@ export function BusinessForm({
                             updateItemAt(testimonialsItems, idx, { roleOrCompany: e.target.value })
                           )
                         }
-                        className="sm:col-span-2 h-8 px-2 border rounded"
+                        className="sm:col-span-2 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <select
                         value={t.rating}
@@ -1833,10 +1844,10 @@ export function BusinessForm({
                             })
                           )
                         }
-                        className="h-8 px-2 border rounded bg-white"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       >
                         {[5, 4, 3, 2, 1].map((stars) => (
-                          <option key={stars} value={stars}>
+                          <option key={stars} value={stars} className="text-slate-900">
                             {stars} Star{stars > 1 ? 's' : ''}
                           </option>
                         ))}
@@ -1851,7 +1862,7 @@ export function BusinessForm({
                         )
                       }
                       rows={2}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <details className="rounded border border-slate-200 bg-slate-50/70 p-2">
                       <summary className="cursor-pointer font-medium text-slate-700 flex items-center justify-between">
@@ -1972,7 +1983,7 @@ export function BusinessForm({
                 value={aboutMissionStatement}
                 onChange={(e) => setAboutMissionStatement(e.target.value)}
                 rows={3}
-                className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-950"
+                className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-950"
                 placeholder="Founded on a radical principle: architecture should not merely house human activity—it must elevate it."
                 required
               />
@@ -2022,18 +2033,18 @@ export function BusinessForm({
                         onChange={(e) =>
                           setPillars(updateItemAt(pillars, idx, { title: e.target.value }))
                         }
-                        className="font-semibold text-slate-800 h-8 px-2 border rounded flex-1"
+                        className="font-semibold text-slate-900 h-8 px-2 border border-slate-300 rounded bg-white flex-1 text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <select
                         value={pillar.iconName || ''}
                         onChange={(e) =>
                           setPillars(updateItemAt(pillars, idx, { iconName: e.target.value }))
                         }
-                        className="sm:w-44 h-8 px-2 border rounded bg-white"
+                        className="sm:w-44 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       >
-                        <option value="">Icon: Default / None</option>
+                        <option value="" className="text-slate-500">Icon: Default / None</option>
                         {ICON_OPTIONS.map((icon) => (
-                          <option key={icon} value={icon}>
+                          <option key={icon} value={icon} className="text-slate-900">
                             {icon}
                           </option>
                         ))}
@@ -2054,7 +2065,7 @@ export function BusinessForm({
                         setPillars(updateItemAt(pillars, idx, { description: e.target.value }))
                       }
                       rows={2}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                   </div>
                 ))
@@ -2102,7 +2113,7 @@ export function BusinessForm({
                       onChange={(e) =>
                         setImpactStats(updateItemAt(impactStats, idx, { value: e.target.value }))
                       }
-                      className="sm:col-span-3 h-8 px-2 border rounded font-semibold"
+                      className="sm:col-span-3 h-8 px-2 border border-slate-300 rounded bg-white font-semibold text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="text"
@@ -2111,7 +2122,7 @@ export function BusinessForm({
                       onChange={(e) =>
                         setImpactStats(updateItemAt(impactStats, idx, { label: e.target.value }))
                       }
-                      className="sm:col-span-4 h-8 px-2 border rounded"
+                      className="sm:col-span-4 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <input
                       type="text"
@@ -2122,7 +2133,7 @@ export function BusinessForm({
                           updateItemAt(impactStats, idx, { description: e.target.value })
                         )
                       }
-                      className="sm:col-span-4 h-8 px-2 border rounded"
+                      className="sm:col-span-4 h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <div className="sm:col-span-1 flex justify-end">
                       <button
@@ -2210,7 +2221,7 @@ export function BusinessForm({
                         onChange={(e) =>
                           setTeamMembers(updateItemAt(teamMembers, idx, { name: e.target.value }))
                         }
-                        className="h-8 px-2 border rounded font-medium"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white font-medium text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                       <input
                         type="text"
@@ -2219,7 +2230,7 @@ export function BusinessForm({
                         onChange={(e) =>
                           setTeamMembers(updateItemAt(teamMembers, idx, { role: e.target.value }))
                         }
-                        className="h-8 px-2 border rounded"
+                        className="h-8 px-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                       />
                     </div>
                     <textarea
@@ -2229,7 +2240,7 @@ export function BusinessForm({
                         setTeamMembers(updateItemAt(teamMembers, idx, { bio: e.target.value }))
                       }
                       rows={2}
-                      className="w-full p-2 border rounded"
+                      className="w-full p-2 border border-slate-300 rounded bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-950"
                     />
                     <details className="rounded border border-slate-200 bg-slate-50/70 p-2">
                       <summary className="cursor-pointer font-medium text-slate-700 flex items-center justify-between">

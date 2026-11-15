@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { MotionFadeUp } from '@/components/motion/MotionFadeUp';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { ButtonComponent, HeritagePillButton } from '@/components/buttons/Button0';
+import { getFallbackImage } from '@/lib/media/fallback';
 
 export interface HeroProps {
   badgeText?: string;
@@ -44,7 +45,7 @@ export function HeroSplitShowcase({
   ButtonComponent = HeritagePillButton,
 }: HeroProps) {
   const shouldReduceMotion = useReducedMotion();
-  const resolvedImage = mediaUrl;
+  const resolvedImage = mediaUrl?.trim() || getFallbackImage(businessType, 'hero');
 
   return (
     <section className="relative pt-20 pb-12 sm:pt-24 sm:pb-16 md:pt-28 md:pb-20 lg:pt-30 lg:pb-24 overflow-hidden">

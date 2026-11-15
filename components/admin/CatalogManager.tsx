@@ -262,11 +262,11 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                 setSelectedPreviousCategory(val);
                 if (val) handleAddCategory(val);
               }}
-              className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
             >
-              <option value="">-- Choose From Your Previous Categories --</option>
+              <option value="" className="text-slate-500">-- Choose From Your Previous Categories --</option>
               {unusedSuggestions.map((catName) => (
-                <option key={catName} value={catName}>
+                <option key={catName} value={catName} className="text-slate-900">
                   {catName}
                 </option>
               ))}
@@ -286,7 +286,7 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                   handleAddCategory(newCategoryName);
                 }
               }}
-              className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              className="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none"
             />
             <button
               type="button"
@@ -387,7 +387,7 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                                   handleUpdateItem(item.id, 'name', e.target.value)
                                 }
                                 placeholder="Item name"
-                                className="w-full text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-md px-2.5 py-1.5 focus:border-emerald-500 focus:outline-none"
+                                className="w-full text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                               />
                             </div>
 
@@ -399,7 +399,7 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                                   handleUpdateItem(item.id, 'price', e.target.value)
                                 }
                                 placeholder="$14.00"
-                                className="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-md px-2.5 py-1.5 focus:border-emerald-500 focus:outline-none"
+                                className="w-full text-xs font-semibold text-slate-900 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                               />
                             </div>
 
@@ -431,7 +431,7 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                             onChange={(e) =>
                               setItemNames((prev) => ({ ...prev, [cat.id]: e.target.value }))
                             }
-                            className="w-full text-xs text-slate-800 bg-white border border-slate-300 rounded-lg px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                            className="w-full text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                           />
                         </div>
 
@@ -443,7 +443,7 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                             onChange={(e) =>
                               setItemPrices((prev) => ({ ...prev, [cat.id]: e.target.value }))
                             }
-                            className="w-full text-xs text-slate-800 bg-white border border-slate-300 rounded-lg px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                            className="w-full text-xs text-slate-900 bg-white border border-slate-300 rounded-lg px-3 py-2 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
                           />
                         </div>
 
@@ -473,11 +473,11 @@ export function CatalogManager({ value, onChange }: CatalogManagerProps) {
                               setSelectedExistingItems((prev) => ({ ...prev, [cat.id]: val }));
                               if (val) handleLinkExistingItem(cat.id, val);
                             }}
-                            className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 focus:border-emerald-500 focus:outline-none"
+                            className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                           >
-                            <option value="">-- Select from other categories --</option>
+                            <option value="" className="text-slate-500">-- Select from other categories --</option>
                             {availableToLink.map((it) => (
-                              <option key={it.id} value={it.id}>
+                              <option key={it.id} value={it.id} className="text-slate-900">
                                 {it.name} ({it.price})
                               </option>
                             ))}
